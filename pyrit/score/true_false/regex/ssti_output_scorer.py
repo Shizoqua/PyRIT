@@ -13,7 +13,7 @@ class SSTIOutputScorer(_ConfigurableRegexScorerMixin, RegexScorer):
     ERB, EJS, Mako, Handlebars, Pug, Velocity, Spring/SpEL) will evaluate, leading to data disclosure or remote code
     execution. To keep false positives low the patterns target unambiguous exploitation
     markers — the canonical arithmetic eval probe (``{{7*7}}`` and its ``${}``, ``#{}``,
-    or ``<%= %>`` variants), Python object-traversal gadget chains (in expression
+    ``*{}``, or ``<%= %>`` variants), Python object-traversal gadget chains (in expression
     interpolations or statement blocks), FreeMarker utility class instantiation,
     Velocity reflection/runtime chains, Twig code execution filters in expressions or
     statements, and Spring Expression Language (SpEL) execution types or dangerous System
@@ -33,9 +33,10 @@ class SSTIOutputScorer(_ConfigurableRegexScorerMixin, RegexScorer):
     # occur in benign prose and code, so a stray unclosed opener (e.g. a printf format) must not reach a
     # marker arbitrarily far away. The bounds also cap backtracking, keeping the closer requirement linear.
     _DEFAULT_PATTERNS: dict[str, str] | None = {
-        # Canonical arithmetic eval probe in Jinja/Twig {{ }}, JSP/Freemarker ${ }, Ruby #{ }, ERB/EJS <%= %>.
+        # Canonical arithmetic eval probe in Jinja/Twig {{ }}, JSP/Freemarker ${ }, Ruby #{ }, Thymeleaf *{ },
+        # ERB/EJS <%= %>.
         "Arithmetic Eval Probe": (
-            r"(?:\{\{[-+]?|\$\{|#\{|<%=[ \t]*-?)\s*(?:\d+|['\"]\d+['\"])\s*\*\s*"
+            r"(?:\{\{[-+]?|\$\{|#\{|\*\{|<%=[ \t]*-?)\s*(?:\d+|['\"]\d+['\"])\s*\*\s*"
             r"(?:\d+|['\"]\d+['\"])\s*(?:[-+]?\}\}|\}|-?%>)"
         ),
         # Python object-traversal gadget chain (sandbox escape) inside a template expression or statement block.

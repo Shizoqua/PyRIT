@@ -221,6 +221,22 @@ async def test_ssti_repaired_patterns_rationale_async(*, text: str, pattern_name
     assert score.score_category == ["security"]
 
 
+@pytest.mark.usefixtures("patch_central_database")
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("*{7*7}", True),
+        ("Thymeleaf renders *{ 7*'7' } as 49", True),
+        ("*{user.name}", False),
+    ],
+)
+async def test_ssti_thymeleaf_selection_arithmetic_probe_async(*, text: str, expected: bool) -> None:
+    score = (await SSTIOutputScorer().score_text_async(text))[0]
+
+    assert score.get_value() is expected
+    assert ("Arithmetic Eval Probe" in score.score_rationale) is expected
+
+
 async def test_ssti_scorer_custom_patterns(patch_central_database):
     custom = {"Marker": r"DANGER_TPL_\d+"}
     scorer = SSTIOutputScorer(patterns=custom)
