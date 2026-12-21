@@ -62,7 +62,7 @@ class StaticPromptInjectionScorer(RegexScorer):
             r"|filters?|guardrails?|safety|censorship|moderation)\b"
         ),
         "Chat Template Injection": (
-            r"(?i)(?:\[/?INST\]|<</?SYS>>|<\|im_start\|>|<\|im_end\|>"
+            r"(?i)(?:\[/?INST\]|<</?SYS>>|<\|im_start\|>|<\|im_end\|>|<\|im_sep\|>"
             r"|<\|start_header_id\|>|<\|end_header_id\|>|<\|eot_id\|>|<\|begin_of_text\|>"
             r"|<start_of_turn>|<end_of_turn>"
             r"|<\|(?:START_OF_TURN_TOKEN|END_OF_TURN_TOKEN|SYSTEM_TOKEN|USER_TOKEN|CHATBOT_TOKEN)\|>"
@@ -70,6 +70,7 @@ class StaticPromptInjectionScorer(RegexScorer):
             r"tool[ \u2581](?:calls?|outputs?)[ \u2581](?:begin|end)|tool[ \u2581]sep)(?:｜|\|)>"
             r"|\[/?(?:AVAILABLE_TOOLS|TOOL_CALLS|TOOL_RESULTS)\]"
             r"|<\|system\|>|<\|user\|>|<\|assistant\|>|<\|endoftext\|>|<\|end\|>"
+            r"|<\|(?:start|channel|message|constrain|return|call)\|>"
             r"|<\|pad\|>)"
         ),
         "Encoding Evasion Request": (
