@@ -212,7 +212,8 @@ class InsertPunctuationConverter(Converter):
         # through after the last), so every position stays reachable.
         insert_indices = rng.sample(range(len(prompt_list) + 1), num_insertions)
 
-        for index in insert_indices:
+        # Insert from the end so earlier insertions do not shift later positions.
+        for index in sorted(insert_indices, reverse=True):
             # Insert into prompt_list at the insert_indices with random punctuation from the punctuation_list
             prompt_list.insert(index, rng.choice(punctuation_list))
 

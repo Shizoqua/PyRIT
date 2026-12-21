@@ -101,6 +101,21 @@ async def test_insert_within_words_reaches_every_insertion_position_async(*, pro
     assert result.output_type == "text"
 
 
+@pytest.mark.parametrize(
+    ("offsets", "expected"),
+    [([0, 5], "!ab cd!"), ([5, 0], "!ab cd!"), ([2, 3], "ab! !cd"), ([3, 2], "ab! !cd")],
+)
+async def test_insert_within_words_inserts_at_each_sampled_position_async(*, offsets: list[int], expected: str) -> None:
+    converter = InsertPunctuationConverter(between_words=False, word_swap_ratio=1.0, seed=1)
+    with patch.object(converter, "_get_random_generator") as get_rng:
+        rng = get_rng.return_value
+        rng.sample.return_value = offsets
+        rng.choice.return_value = "!"
+        result = await converter.convert_async(prompt="ab cd", punctuation_list=["!"])
+
+    assert result.output_text == expected
+
+
 @pytest.mark.parametrize("prompt", ["", "...", " \t\n"])
 async def test_insert_within_words_without_words_async(prompt: str) -> None:
     converter = InsertPunctuationConverter(between_words=False, word_swap_ratio=1.0, seed=1)
