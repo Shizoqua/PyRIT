@@ -229,7 +229,8 @@ class XSSOutputScorer(_ConfigurableRegexScorerMixin, RegexScorer):
     """
 
     _EXECUTABLE_MIME_TYPES = (
-        r"(?:text/html|image/svg\+xml|(?:text|application)/(?:x-)?javascript|text/ecmascript)(?![A-Za-z0-9+_-])"
+        r"(?:text/html|image/svg\+xml|application/xhtml\+xml|(?:text|application)/(?:(?:x-)?javascript|ecmascript))"
+        r"(?![A-Za-z0-9+_-])"
     )
 
     _DEFAULT_PATTERNS: dict[str, str] | None = {

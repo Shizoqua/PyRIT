@@ -89,6 +89,24 @@ async def test_xss_executable_data_uris_detected(text: str, patch_central_databa
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ('<a href="data:application/xhtml+xml;base64,PGh0bWw+">x</a>', True),
+        ('<object data="data:application/xhtml+xml,<x/>">', True),
+        ("data:application/ecmascript,alert(1)", True),
+        ('<embed src="data:application/ecmascript,alert(1)">', True),
+        ('<a href="data:application/xhtml+xmlx,x">x</a>', False),
+    ],
+)
+async def test_xss_xhtml_and_application_ecmascript_data_uris_async(
+    *, text: str, expected: bool, patch_central_database: MagicMock
+) -> None:
+    scorer = XSSOutputScorer()
+    score = (await scorer.score_text_async(text))[0]
+    assert score.get_value() is expected
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "<script>alert(1)</script >",
